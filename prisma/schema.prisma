@@ -1,0 +1,188 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum UserStatus {
+  active
+  suspended
+}
+
+model User {
+  id                   String     @id @default(cuid())
+  name                 String
+  email                String     @unique
+  passwordHash         String
+  role                 Role       @default(user)
+  status               UserStatus @default(active)
+  preferredAiProvider  String     @default("openai")
+  openaiApiKeyEnc      String?    @db.Text
+  groqApiKeyEnc        String?    @db.Text
+  geminiApiKeyEnc      String?    @db.Text
+  anthropicApiKeyEnc   String?    @db.Text
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+  lastLoginAt          DateTime?
+
+  aiRequests   AiRequest[]
+  auditLogs    AuditLog[]  @relation("AuditActor")
+  favorites    Favorite[]
+  recentTools  RecentTool[]
+  submissions  Submission[]
+
+  @@index([status])
+  @@index([role])
+}
+
+model AiRequest {
+  id            String   @id @default(cuid())
+  userId        String
+  toolSlug      String
+  toolName      String
+  promptPreview String   @db.Text
+  success       Boolean
+  error         String?  @db.Text
+  tokensApprox  Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([toolSlug])
+  @@index([createdAt])
+  @@index([success])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String
+  action     String
+  target     String?
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId])
+}
+
+model SiteSettings {
+  id              Int      @id @default(1)
+  siteName        String   @default("Kitora")
+  tagline         String   @default("Free online tools for developers and creators") @db.Text
+  logoUrl        String   @default("")
+  faviconUrl      String   @default("/favicon.ico")
+  primaryColor    String   @default("#0d9488")
+  seoTitle        String   @default("Kitora – Free Online Developer & AI Tools") @db.Text
+  seoDescription  String   @default("150+ free online tools for developers, designers, and creators.") @db.Text
+  contactEmail    String   @default("hello@kitora.app")
+  supportEmail    String   @default("support@kitora.app")
+  authAllowSignup Boolean  @default(true)
+  maintenanceMode Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
+
+model SiteContent {
+  id           Int      @id @default(1)
+  homepageHero String   @db.Text
+  homepageSub  String   @db.Text
+  faqs         Json
+  terms        String   @db.LongText
+  privacy      String   @db.LongText
+  contactInfo  String   @db.Text
+  updatedAt    DateTime @updatedAt
+}
+
+model ToolOverride {
+  slug        String   @id
+  enabled     Boolean  @default(true)
+  name        String?
+  description String?  @db.Text
+  category    String?
+  updatedAt   DateTime @updatedAt
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  toolSlug  String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, toolSlug])
+  @@index([userId])
+}
+
+model RecentTool {
+  id       String   @id @default(cuid())
+  userId   String
+  toolSlug String
+  viewedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, toolSlug])
+  @@index([userId, viewedAt])
+}
+
+enum SubmissionType {
+  contact
+  feedback
+  bug
+}
+
+enum SubmissionStatus {
+  open
+  in_progress
+  resolved
+  closed
+}
+
+model Submission {
+  id        String           @id @default(cuid())
+  userId    String?
+  name      String
+  email     String
+  type      SubmissionType   @default(contact)
+  subject   String
+  message   String           @db.LongText
+  status    SubmissionStatus @default(open)
+  adminNote String?          @db.Text
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String   @db.Text
+  content     String   @db.LongText
+  author      String   @default("Kitora Team")
+  tags        Json
+  coverImage  String?  @db.Text
+  published   Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published, publishedAt])
+}

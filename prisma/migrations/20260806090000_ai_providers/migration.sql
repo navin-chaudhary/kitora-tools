@@ -1,0 +1,4 @@
+ALTER TABLE `User` ADD COLUMN `preferredAiProvider` VARCHAR(191) NOT NULL DEFAULT 'openai';
+ALTER TABLE `User` ADD COLUMN `groqApiKeyEnc` TEXT NULL;
+ALTER TABLE `User` ADD COLUMN `geminiApiKeyEnc` TEXT NULL;
+ALTER TABLE `User` ADD COLUMN `anthropicApiKeyEnc` TEXT NULL;

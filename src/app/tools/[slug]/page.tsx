@@ -16,7 +16,7 @@ import { getToolBySlug, getAllToolSlugs } from "@/lib/tools/catalog";
 import { getCategory } from "@/lib/tools/categories";
 import { getRelatedTools } from "@/lib/tools/related";
 import { requireAuthForAi } from "@/lib/auth/require-ai";
-import { prisma } from "@/lib/db/prisma";
+import { getToolOverride } from "@/lib/db/prisma";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -47,7 +47,7 @@ export default async function ToolPage({ params }: Props) {
   const tool = getToolBySlug(slug);
   if (!tool) notFound();
 
-  const override = await prisma.toolOverride.findUnique({ where: { slug } });
+  const override = await getToolOverride(slug);
   if (override && override.enabled === false) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">

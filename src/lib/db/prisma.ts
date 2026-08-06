@@ -146,38 +146,63 @@ export function fingerprintKey(key: string): string {
   return createHash("sha256").update(key).digest("hex").slice(0, 12);
 }
 
-export async function ensureSiteDefaults() {
-  await prisma.siteSettings.upsert({
-    where: { id: 1 },
-    update: {},
-    create: { id: 1 },
-  });
+/** True while `next build` is collecting/prerendering pages (no reliable DB on Vercel). */
+export function isBuildPhase() {
+  return (
+    process.env.NEXT_PHASE === "phase-production-build" ||
+    process.env.npm_lifecycle_event === "build"
+  );
+}
 
-  await prisma.siteContent.upsert({
-    where: { id: 1 },
-    update: {},
-    create: {
-      id: 1,
-      homepageHero: "Free online tools that feel instant",
-      homepageSub:
-        "Formatters, converters, SEO checkers, image utilities, and AI assistants.",
-      faqs: [
-        {
-          question: "Are these tools free?",
-          answer: "Yes. Non-AI tools are free. AI tools use your own OpenAI API key.",
-        },
-        {
-          question: "Where is my OpenAI key stored?",
-          answer: "Your key is encrypted in MySQL and only used for your AI requests.",
-        },
-      ],
-      terms:
-        "By using Kitora you agree to use the tools responsibly. AI features require your own OpenAI API key.",
-      privacy:
-        "We store account data, encrypted API keys, favorites, and usage history in MySQL. We do not sell personal data.",
-      contactInfo: "Email: hello@kitora.app",
-    },
-  });
+export async function ensureSiteDefaults() {
+  // Never block installs/builds when MySQL is unreachable (e.g. Vercel build).
+  if (isBuildPhase()) return;
+
+  try {
+    await prisma.siteSettings.upsert({
+      where: { id: 1 },
+      update: {},
+      create: { id: 1 },
+    });
+
+    await prisma.siteContent.upsert({
+      where: { id: 1 },
+      update: {},
+      create: {
+        id: 1,
+        homepageHero: "Free online tools that feel instant",
+        homepageSub:
+          "Formatters, converters, SEO checkers, image utilities, and AI assistants.",
+        faqs: [
+          {
+            question: "Are these tools free?",
+            answer: "Yes. Non-AI tools are free. AI tools use your own OpenAI API key.",
+          },
+          {
+            question: "Where is my OpenAI key stored?",
+            answer: "Your key is encrypted in MySQL and only used for your AI requests.",
+          },
+        ],
+        terms:
+          "By using Kitora you agree to use the tools responsibly. AI features require your own OpenAI API key.",
+        privacy:
+          "We store account data, encrypted API keys, favorites, and usage history in MySQL. We do not sell personal data.",
+        contactInfo: "Email: hello@kitora.app",
+      },
+    });
+  } catch (error) {
+    console.warn("[ensureSiteDefaults] skipped — database unavailable", error);
+  }
+}
+
+/** Safe DB read for tool enablement; never throws (build/runtime). */
+export async function getToolOverride(slug: string) {
+  if (isBuildPhase()) return null;
+  try {
+    return await prisma.toolOverride.findUnique({ where: { slug } });
+  } catch {
+    return null;
+  }
 }
 
 export async function writeAudit(input: {

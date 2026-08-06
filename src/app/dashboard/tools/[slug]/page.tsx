@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ToolClient } from "@/components/tools/tool-client";
 import { getToolBySlug } from "@/lib/tools/catalog";
 import { getCategory } from "@/lib/tools/categories";
-import { prisma } from "@/lib/db/prisma";
+import { getToolOverride } from "@/lib/db/prisma";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -15,7 +15,7 @@ export default async function DashboardToolPage({ params }: Props) {
   const tool = getToolBySlug(slug);
   if (!tool) notFound();
 
-  const override = await prisma.toolOverride.findUnique({ where: { slug } });
+  const override = await getToolOverride(slug);
   if (override && override.enabled === false) {
     return (
       <div className="mx-auto max-w-2xl space-y-4 py-10 text-center">

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { categories } from "@/lib/tools/categories";
 
 const links = [
+  { href: "/", label: "Home" },
   { href: "/tools", label: "All Tools" },
   { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },

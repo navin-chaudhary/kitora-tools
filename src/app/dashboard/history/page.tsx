@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DashboardLoading } from "@/components/dashboard/dashboard-loading";
 
 type HistoryItem = {
   id: string;
@@ -42,7 +43,7 @@ export default function HistoryPage() {
   }, [history]);
 
   if (loading) {
-    return <p className="text-muted-foreground">Loading history…</p>;
+    return <DashboardLoading label="Loading history…" />;
   }
 
   return (

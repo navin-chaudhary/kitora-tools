@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DashboardLoading } from "@/components/dashboard/dashboard-loading";
 
 type Submission = {
   id: string;
@@ -40,7 +41,7 @@ export default function DashboardSubmissionsPage() {
   }, []);
 
   if (loading) {
-    return <p className="text-muted-foreground">Loading submissions…</p>;
+    return <DashboardLoading label="Loading submissions…" />;
   }
 
   return (

@@ -27,6 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { DashboardLoading } from "@/components/dashboard/dashboard-loading";
 import {
   AI_PROVIDER_META,
   AI_PROVIDERS,
@@ -216,12 +217,7 @@ export default function ProfilePage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        Loading profile…
-      </div>
-    );
+    return <DashboardLoading label="Loading profile…" />;
   }
 
   if (!user) {

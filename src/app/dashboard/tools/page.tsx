@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ToolsDirectory } from "@/components/tools/tools-directory";
+import { DashboardLoading } from "@/components/dashboard/dashboard-loading";
 import { getPublicTools } from "@/lib/tools/catalog";
 import { categories } from "@/lib/tools/categories";
 
@@ -14,7 +15,7 @@ export default function DashboardToolsPage() {
           dashboard.
         </p>
       </div>
-      <Suspense fallback={<p className="text-muted-foreground">Loading tools…</p>}>
+      <Suspense fallback={<DashboardLoading label="Loading tools…" className="min-h-[40vh]" />}>
         <ToolsDirectory hrefBase="/dashboard/tools" />
       </Suspense>
     </div>

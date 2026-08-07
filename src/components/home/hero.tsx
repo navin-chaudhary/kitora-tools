@@ -30,19 +30,31 @@ export function Hero() {
             </Badge>
           </div>
           <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl md:text-6xl">
-            Free online tools that feel{" "}
-            <span className="text-primary">instant</span>
+            Free online tools built to make{" "}
+            <span className="text-primary">every task easier</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
-            Formatters, converters, SEO checkers, image utilities, and AI assistants — built for
-            developers, designers, and creators.
+            Formatters, converters, SEO checkers, image utilities, and AI
+            assistants — built for{" "}
+            <span className="font-semibold text-foreground">
+              <span className="text-primary">developers</span>
+              {", "}
+              <span className="text-primary">designers</span>
+              {", and "}
+              <span className="text-primary">creators</span>
+            </span>
+            .
           </p>
 
           <form
             className="mx-auto mt-8 flex max-w-xl gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              router.push(q.trim() ? `/tools?q=${encodeURIComponent(q.trim())}` : "/tools");
+              router.push(
+                q.trim()
+                  ? `/tools?q=${encodeURIComponent(q.trim())}`
+                  : "/tools",
+              );
             }}
           >
             <div className="relative flex-1">
@@ -105,7 +117,9 @@ export function WhyChoose() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
       <div className="mb-10 max-w-2xl">
-        <h2 className="text-3xl font-semibold tracking-tight">Why choose Kitora</h2>
+        <h2 className="text-3xl font-semibold tracking-tight">
+          Why choose Kitora
+        </h2>
         <p className="mt-2 text-muted-foreground">
           A clean toolkit designed for speed, clarity, and daily workflows.
         </p>

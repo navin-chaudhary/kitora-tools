@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { DashboardLoading } from "@/components/dashboard/dashboard-loading";
 import {
   AI_PROVIDER_META,
   AI_PROVIDERS,
@@ -150,7 +151,7 @@ export default function ApiKeysPage() {
   }
 
   if (loading) {
-    return <p className="text-muted-foreground">Loading…</p>;
+    return <DashboardLoading label="Loading API keys…" />;
   }
 
   return (

@@ -55,7 +55,7 @@ async function main() {
     update: {},
     create: {
       id: 1,
-      homepageHero: "Free online tools that feel instant",
+      homepageHero: "Free online tools built to make everyday tasks faster, simpler, and more effortless — with instant results and no unnecessary complexity.",
       homepageSub:
         "Formatters, converters, SEO checkers, image utilities, and AI assistants.",
       faqs: [

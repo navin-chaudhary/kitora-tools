@@ -79,12 +79,12 @@ model AuditLog {
 model SiteSettings {
   id              Int      @id @default(1)
   siteName        String   @default("Kitora")
-  tagline         String   @default("Free online tools for developers and creators") @db.Text
-  logoUrl        String   @default("")
+  tagline         String   @default("Free online tools for developers and creators") @db.VarChar(500)
+  logoUrl         String   @default("")
   faviconUrl      String   @default("/favicon.ico")
   primaryColor    String   @default("#0d9488")
-  seoTitle        String   @default("Kitora – Free Online Developer & AI Tools") @db.Text
-  seoDescription  String   @default("150+ free online tools for developers, designers, and creators.") @db.Text
+  seoTitle        String   @default("Kitora – Free Online Developer & AI Tools") @db.VarChar(500)
+  seoDescription  String   @default("150+ free online tools for developers, designers, and creators.") @db.VarChar(1000)
   contactEmail    String   @default("hello@kitora.app")
   supportEmail    String   @default("support@kitora.app")
   authAllowSignup Boolean  @default(true)

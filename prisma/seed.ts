@@ -9,16 +9,30 @@ function hashPassword(password: string): string {
   return `${salt}:${hash}`;
 }
 
+function isLocalDbHost(hostname: string) {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+}
+
 function createClient() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
   const parsed = new URL(url);
+  const sslParam = parsed.searchParams.get("ssl") ?? parsed.searchParams.get("sslmode") ?? parsed.searchParams.get("sslaccept");
+  const wantsSsl =
+    sslParam === "true" ||
+    sslParam === "require" ||
+    sslParam === "strict" ||
+    sslParam === "1" ||
+    (!isLocalDbHost(parsed.hostname) && sslParam !== "false" && sslParam !== "disable");
+
   const adapter = new PrismaMariaDb({
     host: parsed.hostname,
     port: Number(parsed.port || 3306),
     user: decodeURIComponent(parsed.username),
     password: decodeURIComponent(parsed.password),
     database: parsed.pathname.replace(/^\//, ""),
+    connectionLimit: 2,
+    ...(wantsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   });
   return new PrismaClient({ adapter });
 }

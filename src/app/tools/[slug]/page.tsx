@@ -29,7 +29,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const tool = getToolBySlug(slug);
-  if (!tool) return { title: "Tool not found" };
+  if (!tool || tool.implementation === "coming-soon") return { title: "Tool not found" };
   return {
     title: tool.name,
     description: tool.description,
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ToolPage({ params }: Props) {
   const { slug } = await params;
   const tool = getToolBySlug(slug);
-  if (!tool) notFound();
+  if (!tool || tool.implementation === "coming-soon") notFound();
 
   const override = await getToolOverride(slug);
   if (override && override.enabled === false) {

@@ -3664,26 +3664,38 @@ export const tools: Tool[] = [
   },
 ];
 
+/** Temporary: hide unfinished tools from public browse/search/sitemap. Flip to false to show again. */
+export const HIDE_COMING_SOON_TOOLS = true;
+
+export function isToolPubliclyAvailable(tool: Tool): boolean {
+  if (!HIDE_COMING_SOON_TOOLS) return true;
+  return tool.implementation !== "coming-soon";
+}
+
+export function getPublicTools(): Tool[] {
+  return tools.filter(isToolPubliclyAvailable);
+}
+
 export function getToolBySlug(slug: string): Tool | undefined {
   return tools.find((t) => t.slug === slug);
 }
 
 export function getToolsByCategory(category: string): Tool[] {
-  return tools.filter((t) => t.category === category);
+  return getPublicTools().filter((t) => t.category === category);
 }
 
 export function getFeaturedTools(): Tool[] {
-  return tools.filter((t) => t.featured);
+  return getPublicTools().filter((t) => t.featured);
 }
 
 export function getPopularTools(): Tool[] {
-  return tools.filter((t) => t.popular);
+  return getPublicTools().filter((t) => t.popular);
 }
 
 export function getRecentlyAddedTools(): Tool[] {
-  return tools.filter((t) => t.recentlyAdded);
+  return getPublicTools().filter((t) => t.recentlyAdded);
 }
 
 export function getAllToolSlugs(): string[] {
-  return tools.map((t) => t.slug);
+  return getPublicTools().map((t) => t.slug);
 }

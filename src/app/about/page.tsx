@@ -7,7 +7,7 @@ import { categories } from "@/lib/tools/categories";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Learn about Kitora — a privacy-first toolkit with 150+ free online tools for developers, designers, and creators.",
+    "Learn about Kitora — a privacy-first toolkit with 100+ free online tools for developers, designers, and creators.",
   openGraph: {
     title: "About Kitora",
     description: "Our mission: fast, private, SEO-friendly tools for everyday work.",

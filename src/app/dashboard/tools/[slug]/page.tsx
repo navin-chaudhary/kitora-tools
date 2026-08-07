@@ -13,7 +13,7 @@ type Props = { params: Promise<{ slug: string }> };
 export default async function DashboardToolPage({ params }: Props) {
   const { slug } = await params;
   const tool = getToolBySlug(slug);
-  if (!tool) notFound();
+  if (!tool || tool.implementation === "coming-soon") notFound();
 
   const override = await getToolOverride(slug);
   if (override && override.enabled === false) {

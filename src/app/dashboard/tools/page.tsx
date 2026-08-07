@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { ToolsDirectory } from "@/components/tools/tools-directory";
-import { tools } from "@/lib/tools/catalog";
+import { getPublicTools } from "@/lib/tools/catalog";
 import { categories } from "@/lib/tools/categories";
 
 export default function DashboardToolsPage() {
+  const tools = getPublicTools();
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>

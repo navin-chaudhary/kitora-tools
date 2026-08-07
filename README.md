@@ -41,6 +41,8 @@ npm run docker:up
 | User  | demo@kitora.app  | demo123  |
 | Admin | admin@kitora.app | admin123 |
 
+**Production:** change or delete these seed accounts before going live. Use a strong unique `AUTH_SECRET` and never commit `.env`.
+
 ## Data storage
 
 - Users, encrypted OpenAI keys, AI history, favorites, recent tools, admin content/settings, and audit logs live in **MySQL**.

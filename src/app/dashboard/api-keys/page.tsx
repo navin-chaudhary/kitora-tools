@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ExternalLink, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -218,9 +218,8 @@ export default function ApiKeysPage() {
               <form onSubmit={(e) => saveKey(id, e)} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor={`${id}-key`}>{state.hasKey ? "Update key" : "Add key"}</Label>
-                  <Input
+                  <PasswordInput
                     id={`${id}-key`}
-                    type="password"
                     placeholder={meta.keyPlaceholder}
                     value={state.draft}
                     onChange={(e) =>

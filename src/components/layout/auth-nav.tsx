@@ -15,13 +15,22 @@ type AuthUser = {
 
 export function AuthNav() {
   const router = useRouter();
-  const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
+  // Start as logged-out so Login/Signup paint immediately (no skeleton wait).
+  const [user, setUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     fetch("/api/auth/me")
       .then((r) => r.json())
-      .then((d) => setUser(d.user ?? null))
-      .catch(() => setUser(null));
+      .then((d) => {
+        if (!cancelled) setUser(d.user ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function logout() {
@@ -29,10 +38,6 @@ export function AuthNav() {
     setUser(null);
     router.refresh();
     router.push("/");
-  }
-
-  if (user === undefined) {
-    return <div className="hidden h-8 w-24 animate-pulse rounded-lg bg-muted sm:block" />;
   }
 
   if (!user) {

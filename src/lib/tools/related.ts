@@ -1,8 +1,8 @@
-import { tools } from "./catalog";
+import { getPublicTools } from "./catalog";
 import type { Tool } from "./types";
 
 export function getRelatedTools(tool: Tool, limit = 6): Tool[] {
-  return tools
+  return getPublicTools()
     .filter(
       (t) =>
         t.slug !== tool.slug &&

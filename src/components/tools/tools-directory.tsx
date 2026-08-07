@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
-import { tools } from "@/lib/tools/catalog";
+import { getPublicTools } from "@/lib/tools/catalog";
 import { categories } from "@/lib/tools/categories";
 import { searchTools } from "@/lib/tools/search";
 import { ToolCard } from "@/components/tools/tool-card";
@@ -30,6 +30,7 @@ export function ToolsDirectory({
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [disabled, setDisabled] = useState<Set<string>>(new Set());
   const favorites = useFavorites((s) => s.favorites);
+  const tools = useMemo(() => getPublicTools(), []);
 
   useEffect(() => {
     fetch("/api/tools/disabled")
@@ -44,7 +45,7 @@ export function ToolsDirectory({
     if (category !== "all") list = list.filter((t) => t.category === category);
     if (favoritesOnly) list = list.filter((t) => favorites.includes(t.slug));
     return list;
-  }, [query, category, favoritesOnly, favorites, disabled]);
+  }, [query, category, favoritesOnly, favorites, disabled, tools]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);

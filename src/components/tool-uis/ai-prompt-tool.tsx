@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Download, Eraser, Loader2, Sparkles } from "lucide-react";
+import { Copy, Download, Eraser, FileUp, Loader2, Sparkles, X } from "lucide-react";
 import type { Tool } from "@/lib/tools/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,11 @@ import {
   AI_PROVIDERS,
   type AiProviderId,
 } from "@/lib/ai/providers";
+import {
+  DOCUMENT_TOOL_SLUGS,
+  DOCUMENT_UPLOAD_ACCEPT,
+  extractTextFromDocument,
+} from "@/lib/documents/extract-text";
 import { cn } from "@/lib/utils";
 import { ErrorBox, useCopyDownload } from "./shared";
 
@@ -93,10 +98,13 @@ function ResultBody({
 
 export function AiPromptTool({ tool }: { tool: Tool }) {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [prompt, setPrompt] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadedName, setUploadedName] = useState<string | null>(null);
   const [showOutput, setShowOutput] = useState(false);
   const [provider, setProvider] = useState<AiProviderId>("openai");
   const [model, setModel] = useState(AI_PROVIDER_META.openai.defaultModel);
@@ -107,6 +115,7 @@ export function AiPromptTool({ tool }: { tool: Tool }) {
     anthropic: false,
   });
   const { copy, download } = useCopyDownload(`${tool.slug}-output.txt`);
+  const allowUpload = DOCUMENT_TOOL_SLUGS.has(tool.slug);
 
   useEffect(() => {
     fetch("/api/user/profile")
@@ -134,9 +143,30 @@ export function AiPromptTool({ tool }: { tool: Tool }) {
     setModel(AI_PROVIDER_META[next].defaultModel);
   }
 
+  async function onDocumentSelected(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const text = await extractTextFromDocument(file);
+      const header = `----- Document: ${file.name} -----\n`;
+      setPrompt((prev) => {
+        const body = prev.trim();
+        return body ? `${header}${text}\n\n${body}` : `${header}${text}`;
+      });
+      setUploadedName(file.name);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to read document");
+      setUploadedName(null);
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
+
   async function run() {
     if (!prompt.trim()) {
-      setError("Please enter a prompt.");
+      setError("Please enter a prompt or upload a document.");
       return;
     }
     setShowOutput(true);
@@ -177,22 +207,39 @@ export function AiPromptTool({ tool }: { tool: Tool }) {
     setOutput("");
     setError("");
     setShowOutput(false);
+    setUploadedName(null);
   }
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       {/* Compact model bar */}
       <div className="flex flex-col gap-3 border-b border-border bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <Select value={provider} onValueChange={(v) => onProviderChange(v as AiProviderId)}>
-            <SelectTrigger className="h-9 w-[140px] border-border/80 bg-background text-sm">
-              <SelectValue />
+            <SelectTrigger
+              className="h-9 w-auto min-w-[9.75rem] max-w-[14rem] shrink-0 gap-1.5 border-border/80 bg-background text-sm [&>span]:line-clamp-1 [&>span]:min-w-0 [&>span]:flex-1 [&>span]:text-left"
+              aria-label="AI provider"
+            >
+              <SelectValue>
+                <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+                  <span className="truncate">{AI_PROVIDER_META[provider].name}</span>
+                  {!flags[provider] ? (
+                    <span className="shrink-0 text-xs text-muted-foreground">no key</span>
+                  ) : null}
+                </span>
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {AI_PROVIDERS.map((id) => (
-                <SelectItem key={id} value={id}>
-                  {AI_PROVIDER_META[id].name}
-                  {!flags[id] ? " · no key" : ""}
+                <SelectItem key={id} value={id} textValue={AI_PROVIDER_META[id].name}>
+                  <span className="flex items-center gap-2">
+                    <span>{AI_PROVIDER_META[id].name}</span>
+                    {!flags[id] ? (
+                      <span className="text-xs text-muted-foreground">no key</span>
+                    ) : (
+                      <span className="text-xs text-primary">key set</span>
+                    )}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -201,7 +248,7 @@ export function AiPromptTool({ tool }: { tool: Tool }) {
             value={models.some((m) => m.id === model) ? model : models[0]?.id}
             onValueChange={setModel}
           >
-            <SelectTrigger className="h-9 min-w-[160px] flex-1 border-border/80 bg-background text-sm sm:max-w-xs">
+            <SelectTrigger className="h-9 min-w-[10rem] flex-1 border-border/80 bg-background text-sm sm:max-w-xs [&>span]:truncate">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -221,10 +268,51 @@ export function AiPromptTool({ tool }: { tool: Tool }) {
 
       {/* Prompt composer */}
       <div className="p-4 sm:p-5">
+        {allowUpload && (
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={DOCUMENT_UPLOAD_ACCEPT}
+              className="sr-only"
+              onChange={(e) => void onDocumentSelected(e.target.files?.[0])}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={loading || uploading}
+              onClick={() => fileInputRef.current?.click()}
+              className="gap-2"
+            >
+              {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileUp className="h-3.5 w-3.5" />}
+              {uploading ? "Reading…" : "Upload document"}
+            </Button>
+            {uploadedName ? (
+              <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1 text-xs text-muted-foreground">
+                <span className="truncate">{uploadedName}</span>
+                <button
+                  type="button"
+                  aria-label="Remove uploaded file name"
+                  className="rounded p-0.5 hover:bg-muted hover:text-foreground"
+                  onClick={() => setUploadedName(null)}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ) : (
+              <span className="text-xs text-muted-foreground">PDF, DOCX, or TXT</span>
+            )}
+          </div>
+        )}
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder={`Paste code or ask ${tool.name}…`}
+          placeholder={
+            allowUpload
+              ? `Upload a document or paste text for ${tool.name}…`
+              : `Paste code or ask ${tool.name}…`
+          }
           className="min-h-[220px] w-full resize-y rounded-xl border border-border bg-background px-4 py-3 font-mono text-sm leading-relaxed text-foreground outline-none transition-shadow placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
           onKeyDown={(e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {

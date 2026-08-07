@@ -1,12 +1,29 @@
 import { NextResponse } from "next/server";
-import { clearSessionCookie, getCurrentUser, ensureSeedUsers } from "@/lib/auth/session";
-import { publicUser } from "@/lib/db/prisma";
+import { clearSessionCookie, getCurrentUser, getSession } from "@/lib/auth/session";
 
+/** Active user only. Stale/suspended JWTs are cleared. */
 export async function GET() {
-  await ensureSeedUsers();
-  const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ user: null });
-  return NextResponse.json({ user: publicUser(user) });
+  try {
+    const session = await getSession();
+    if (!session) return NextResponse.json({ user: null });
+
+    const user = await getCurrentUser();
+    if (!user) {
+      await clearSessionCookie().catch(() => undefined);
+      return NextResponse.json({ user: null });
+    }
+
+    return NextResponse.json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch {
+    return NextResponse.json({ user: null });
+  }
 }
 
 export async function POST() {

@@ -11,7 +11,6 @@ import {
   LogOut,
   Menu,
   MessageSquare,
-  Settings,
   User,
   Wrench,
   X,
@@ -24,12 +23,11 @@ import { toast } from "sonner";
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/tools", label: "Tools", icon: Wrench },
-  { href: "/dashboard/profile", label: "Profile", icon: User },
   { href: "/dashboard/api-keys", label: "API Keys", icon: Key },
   { href: "/dashboard/history#usage", label: "Usage History", icon: History, hash: "usage" },
   { href: "/dashboard/history#ai", label: "AI History", icon: Bot, hash: "ai" },
   { href: "/dashboard/submissions", label: "Submissions", icon: MessageSquare },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings },
+  { href: "/dashboard/profile", label: "Profile", icon: User },
 ];
 
 function useHash(pathname: string) {
@@ -45,13 +43,24 @@ function useHash(pathname: string) {
   return hash;
 }
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({
+  children,
+  userName,
+  userEmail,
+}: {
+  children: React.ReactNode;
+  userName: string;
+  userEmail?: string;
+}) {
   const pathname = usePathname();
   const hash = useHash(pathname);
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   async function logout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       await fetch("/api/auth/me", { method: "POST" });
       toast.success("Logged out");
@@ -59,6 +68,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       router.refresh();
     } catch {
       toast.error("Logout failed");
+      setLoggingOut(false);
     }
   }
 
@@ -68,7 +78,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
     if (item.hash) {
       if (pathname !== base) return false;
-      // Default section on /dashboard/history is usage
       const activeHash = hash || "usage";
       return activeHash === item.hash;
     }
@@ -77,16 +86,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }
 
   const sidebar = (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 border-b border-border px-4 py-4">
-        <KitoraLogo className="h-9 w-9" />
-        <div>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center gap-2.5 border-b border-border px-4 py-4">
+        <KitoraLogo className="h-9 w-9 shrink-0" />
+        <div className="min-w-0">
           <p className="text-sm font-semibold">Kitora</p>
-          <p className="text-xs text-muted-foreground">User Dashboard</p>
+          <p className="truncate text-xs text-muted-foreground" title={userEmail || userName}>
+            {userName}
+          </p>
         </div>
       </div>
 
-      <nav className="flex-1 space-y-1 p-3">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item);
@@ -96,7 +107,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               onClick={() => {
                 setMobileOpen(false);
-                // Same-page hash links need an explicit update for active state
                 if (item.hash && pathname === "/dashboard/history") {
                   window.location.hash = item.hash;
                 }
@@ -115,10 +125,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      <div className="border-t border-border p-3">
-        <Button variant="outline" className="w-full justify-start gap-2" onClick={logout}>
+      <div className="mt-auto shrink-0 border-t border-border bg-card p-3">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full justify-start gap-2"
+          onClick={logout}
+          disabled={loggingOut}
+        >
           <LogOut className="h-4 w-4" />
-          Log out
+          {loggingOut ? "Logging out…" : "Log out"}
         </Button>
       </div>
     </div>
@@ -127,12 +143,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <div className="flex min-h-screen">
-        <aside className="hidden w-64 shrink-0 border-r border-border bg-card lg:block">{sidebar}</aside>
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-border bg-card lg:block">
+          {sidebar}
+        </aside>
 
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-            <aside className="absolute left-0 top-0 h-full w-72 bg-card shadow-xl">{sidebar}</aside>
+            <aside className="absolute left-0 top-0 flex h-full w-72 flex-col bg-card shadow-xl">
+              {sidebar}
+            </aside>
           </div>
         )}
 
@@ -141,7 +161,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} aria-label="Open menu">
               {mobileOpen ? <X /> : <Menu />}
             </Button>
-            <span className="font-semibold">Dashboard</span>
+            <span className="truncate font-semibold">{userName}</span>
           </header>
           <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
         </div>

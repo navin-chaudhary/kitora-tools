@@ -51,3 +51,16 @@ export function slugify(text: string): string {
     .replace(/[\s_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+/** Only allow same-origin relative paths (blocks open redirects). */
+export function safeInternalPath(next: string | null | undefined, fallback = "/dashboard"): string {
+  if (!next) return fallback;
+  const value = next.trim();
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("://")) {
+    return fallback;
+  }
+  if (value.includes("\\") || value.includes("@")) {
+    return fallback;
+  }
+  return value;
+}

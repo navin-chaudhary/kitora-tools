@@ -164,7 +164,7 @@ export default async function DashboardOverviewPage() {
             <Link href="/dashboard/submissions">Submissions</Link>
           </Button>
           <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard/settings">Change password</Link>
+            <Link href="/dashboard/profile">Change password</Link>
           </Button>
         </CardContent>
       </Card>

@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ToolsDirectory } from "@/components/tools/tools-directory";
-import { tools } from "@/lib/tools/catalog";
+import { getPublicTools } from "@/lib/tools/catalog";
 import { categories } from "@/lib/tools/categories";
 
 export const metadata: Metadata = {
   title: "All Tools",
-  description: "Browse 150+ free online developer, SEO, design, image, and AI tools.",
+  description: "Browse 100+ free online developer, SEO, design, image, and AI tools.",
 };
 
 export default function ToolsPage() {
+  const tools = getPublicTools();
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="mb-8">

@@ -20,6 +20,12 @@ function authSecret() {
   return new TextEncoder().encode(secret);
 }
 
+function cookieSecure() {
+  if (process.env.NODE_ENV === "production") return true;
+  const site = process.env.NEXT_PUBLIC_SITE_URL || "";
+  return site.startsWith("https://");
+}
+
 export type SessionPayload = {
   sub: string;
   email: string;
@@ -27,6 +33,10 @@ export type SessionPayload = {
   name: string;
 };
 
+/**
+ * Auth uses signed JWTs stored only in an httpOnly cookie.
+ * Tokens are never returned to the client and never written to localStorage.
+ */
 export async function createSessionToken(user: User): Promise<string> {
   return new SignJWT({
     email: user.email,
@@ -58,9 +68,9 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
 export async function setSessionCookie(token: string) {
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
-    httpOnly: true,
+    httpOnly: true, // JS / localStorage cannot read this
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: cookieSecure(),
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
@@ -68,7 +78,13 @@ export async function setSessionCookie(token: string) {
 
 export async function clearSessionCookie() {
   const jar = await cookies();
-  jar.delete(SESSION_COOKIE);
+  jar.set(SESSION_COOKIE, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: cookieSecure(),
+    path: "/",
+    maxAge: 0,
+  });
 }
 
 export async function getSession(): Promise<SessionPayload | null> {

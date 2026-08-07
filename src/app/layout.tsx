@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { PreferencesBootstrap } from "@/components/providers/preferences-bootstrap";
 import { SiteShell } from "@/components/layout/site-shell";
+import { CookieConsent } from "@/components/layout/cookie-consent";
 import { getTheme } from "@teispace/next-themes/server";
 import "./globals.css";
 
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s | Kitora",
   },
   description:
-    "150+ free online tools for developers, designers, marketers, and creators. Formatters, converters, SEO checkers, image tools, and AI assistants.",
+    "100+ free online tools for developers, designers, marketers, and creators. Formatters, converters, SEO checkers, image tools, and AI assistants.",
   keywords: [
     "developer tools",
     "online tools",
@@ -73,6 +74,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           <PreferencesBootstrap />
           <SiteShell>{children}</SiteShell>
+          <CookieConsent />
           <Toaster />
         </ThemeProvider>
       </body>

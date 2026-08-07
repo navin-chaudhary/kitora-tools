@@ -15,7 +15,7 @@ import {
   Webhook,
 } from "lucide-react";
 import { categories } from "@/lib/tools/categories";
-import { tools } from "@/lib/tools/catalog";
+import { getPublicTools } from "@/lib/tools/catalog";
 
 const icons: Record<string, ComponentType<{ className?: string }>> = {
   Sparkles,
@@ -33,6 +33,8 @@ const icons: Record<string, ComponentType<{ className?: string }>> = {
 };
 
 export function CategoryGrid() {
+  const tools = getPublicTools();
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
       <div className="mb-10 flex items-end justify-between gap-4">

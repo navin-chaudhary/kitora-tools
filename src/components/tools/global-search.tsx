@@ -53,7 +53,7 @@ export function GlobalSearch({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 150+ tools…"
+            placeholder="Search 100+ tools…"
             className="border-0 shadow-none focus-visible:ring-0"
           />
           <button

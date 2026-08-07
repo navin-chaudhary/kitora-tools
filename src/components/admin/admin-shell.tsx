@@ -89,11 +89,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </nav>
 
       <div className="space-y-2 border-t border-border p-3">
-        <Link href="/dashboard">
-          <Button variant="ghost" className="w-full justify-start text-sm">
-            User Dashboard
-          </Button>
-        </Link>
         <Button variant="outline" className="w-full justify-start gap-2" onClick={logout}>
           <LogOut className="h-4 w-4" />
           Log out

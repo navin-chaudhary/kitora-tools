@@ -4,42 +4,24 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const STORAGE_KEY = "kitora_cookie_consent";
-
-type Consent = "accepted" | "rejected";
-
-function readConsent(): Consent | null {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    if (value === "accepted" || value === "rejected") return value;
-  } catch {
-    /* ignore */
-  }
-  return null;
-}
-
-function writeConsent(value: Consent) {
-  try {
-    localStorage.setItem(STORAGE_KEY, value);
-  } catch {
-    /* ignore */
-  }
-}
+import {
+  readCookieConsent,
+  writeCookieConsent,
+  type CookieConsentValue,
+} from "@/lib/analytics/consent";
 
 export function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    // Defer to avoid hydration mismatch / flash before localStorage is available
     const id = window.setTimeout(() => {
-      if (!readConsent()) setVisible(true);
+      if (!readCookieConsent()) setVisible(true);
     }, 400);
     return () => window.clearTimeout(id);
   }, []);
 
-  function choose(value: Consent) {
-    writeConsent(value);
+  function choose(value: CookieConsentValue) {
+    writeCookieConsent(value);
     setVisible(false);
   }
 
@@ -62,8 +44,8 @@ export function CookieConsent() {
               We Respect Your Privacy
             </p>
             <p id="cookie-consent-desc" className="mt-1 text-sm text-muted-foreground">
-              We use essential cookies for login/session and local storage for theme, favorites, and
-              recent tools. No ad tracking.{" "}
+              We use essential cookies for login, plus optional analytics (PostHog) to improve the
+              product. Theme, favorites, and recent tools stay on your device.{" "}
               <Link href="/cookies" className="font-medium text-primary underline-offset-2 hover:underline">
                 Cookie Policy
               </Link>

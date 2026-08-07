@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Sora, IBM_Plex_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { PreferencesBootstrap } from "@/components/providers/preferences-bootstrap";
+import { PostHogAnalytics } from "@/components/providers/posthog-analytics";
 import { SiteShell } from "@/components/layout/site-shell";
 import { CookieConsent } from "@/components/layout/cookie-consent";
 import { getTheme } from "@teispace/next-themes/server";
@@ -75,6 +78,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <PreferencesBootstrap />
           <SiteShell>{children}</SiteShell>
           <CookieConsent />
+          <Suspense fallback={null}>
+            <PostHogAnalytics />
+          </Suspense>
+          <Analytics />
           <Toaster />
         </ThemeProvider>
       </body>

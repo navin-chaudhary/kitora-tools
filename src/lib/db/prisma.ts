@@ -3,6 +3,10 @@ import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "@prisma/client";
 import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync } from "crypto";
 
+function isLocalDbHost(hostname: string) {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+}
+
 function createPrismaClient() {
   const url = process.env.DATABASE_URL;
   if (!url) {
@@ -10,13 +14,28 @@ function createPrismaClient() {
   }
 
   const parsed = new URL(url);
+  const sslParam = parsed.searchParams.get("ssl") ?? parsed.searchParams.get("sslmode");
+  const wantsSsl =
+    sslParam === "true" ||
+    sslParam === "require" ||
+    sslParam === "1" ||
+    (!isLocalDbHost(parsed.hostname) && sslParam !== "false" && sslParam !== "disable");
+
+  // Serverless (Vercel): keep the pool small. High limits cause more failed
+  // acquires when the remote DB is slow or unreachable.
+  const connectionLimit = Number(process.env.DATABASE_CONNECTION_LIMIT || (process.env.VERCEL ? 1 : 10));
+
   const adapter = new PrismaMariaDb({
     host: parsed.hostname,
     port: Number(parsed.port || 3306),
     user: decodeURIComponent(parsed.username),
     password: decodeURIComponent(parsed.password),
     database: parsed.pathname.replace(/^\//, ""),
-    connectionLimit: 10,
+    connectionLimit: Number.isFinite(connectionLimit) && connectionLimit > 0 ? connectionLimit : 1,
+    connectTimeout: 10_000,
+    acquireTimeout: 10_000,
+    // Cloud MySQL (Render/RDS/etc.) usually requires TLS from external hosts.
+    ...(wantsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 
   return new PrismaClient({
